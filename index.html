@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoidChat</title>
+
+<style>
+*{box-sizing:border-box;font-family:Segoe UI, Arial, sans-serif;}
+body{margin:0;background:radial-gradient(circle at top,#2b0048,#040008);height:100vh;display:flex;justify-content:center;align-items:center;color:white;}
+.app{width:100%;max-width:420px;height:100vh;max-height:720px;background:#0a0014;border-radius:22px;box-shadow:0 0 35px #7b2cff88;display:flex;flex-direction:column;overflow:hidden;}
+.header{padding:16px;background:linear-gradient(90deg,#2d004f,#7b2cff);text-align:center;font-weight:600;letter-spacing:1px;}
+.chat{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
+.msg{background:#25003a;padding:10px 14px;border-radius:14px;max-width:80%;box-shadow:0 0 10px #7b2cff33;animation:pop .2s ease;}
+.me{align-self:flex-end;background:#4a1cff;}
+.name{font-size:12px;opacity:.7;margin-bottom:4px;}
+.inputBox{padding:12px;background:#12001f;display:flex;gap:8px;}
+.inputBox input{flex:1;border:none;outline:none;background:#1e0033;color:white;padding:12px;border-radius:12px;}
+.inputBox button{border:none;background:#7b2cff;color:white;padding:0 18px;border-radius:12px;font-size:18px;cursor:pointer;}
+.inputBox button:hover{background:#9a4dff;}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <div class="header">🟣 VoidChat</div>
+    <div class="chat" id="chat"></div>
+    <div class="inputBox">
+        <input id="msg" placeholder="Сообщение..." onkeydown="if(event.key=='Enter')send()">
+        <button onclick="send()">➤</button>
+    </div>
+</div>
+
+<script>
+let nickname = prompt("Твой ник:") || "Гость";
+
+// Подключаемся к WebSocket на том же сервере
+let ws = new WebSocket(`ws://${location.host}/ws`);
+
+// Когда приходит сообщение
+ws.onmessage = (e) => {
+    let data = JSON.parse(e.data);
+    addMessage(data.name, data.text, data.name === nickname);
+};
+
+function send(){
+    if(msg.value.trim()=="") return;
+
+    let packet = {name:nickname,text:msg.value};
+    ws.send(JSON.stringify(packet));
+    msg.value="";
+}
+
+function addMessage(name,text,me=false){
+    let div = document.createElement("div");
+    div.className = "msg" + (me?" me":"");
+    div.innerHTML = `<div class="name">${name}</div>${text}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
